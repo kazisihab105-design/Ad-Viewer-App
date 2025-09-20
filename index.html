@@ -405,6 +405,73 @@
             font-size: 14px;
             margin-left: 10px;
         }
+        
+        .auth-container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .auth-tab.active {
+            border-bottom: 2px solid #6e8efb;
+            color: #6e8efb;
+            font-weight: bold;
+        }
+        
+        .auth-form {
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-left: 15px;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
     </style>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -432,7 +499,7 @@
       }();
     </script>
 
-    <header>
+    <header id="app-header" style="display: none;">
         <div class="header-content">
             <div class="logo">
                 <i class="fas fa-ad"></i>
@@ -447,33 +514,93 @@
                     <li><a href="#" class="nav-link" data-page="help"><i class="fas fa-question-circle"></i> হেল্প সেন্টার</a></li>
                 </ul>
             </nav>
+            <div class="user-menu">
+                <div class="user-avatar" id="user-avatar">U</div>
+                <span id="username">User</span>
+                <button class="logout-btn" id="logout-btn"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
         </div>
     </header>
 
     <div class="container">
+        <!-- Authentication Page -->
+        <div id="auth-page" class="page active">
+            <div class="auth-container">
+                <div class="auth-tabs">
+                    <div class="auth-tab active" data-tab="login">লগইন</div>
+                    <div class="auth-tab" data-tab="signup">সাইন আপ</div>
+                </div>
+                
+                <div id="login-form" class="auth-form active">
+                    <h2 style="text-align: center; margin-bottom: 20px;">আপনার অ্যাকাউন্টে লগইন করুন</h2>
+                    <div class="form-group">
+                        <label for="login-email">ইমেইল</label>
+                        <input type="email" id="login-email" placeholder="আপনার ইমেইল দিন">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">পাসওয়ার্ড</label>
+                        <input type="password" id="login-password" placeholder="আপনার পাসওয়ার্ড দিন">
+                    </div>
+                    <button class="btn" id="login-btn" style="width: 100%;">
+                        <i class="fas fa-sign-in-alt"></i> লগইন
+                    </button>
+                    <p id="login-error" style="color: red; text-align: center; margin-top: 15px; display: none;"></p>
+                </div>
+                
+                <div id="signup-form" class="auth-form">
+                    <h2 style="text-align: center; margin-bottom: 20px;">নতুন অ্যাকাউন্ট তৈরি করুন</h2>
+                    <div class="form-group">
+                        <label for="signup-name">নাম</label>
+                        <input type="text" id="signup-name" placeholder="আপনার নাম দিন">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-email">ইমেইল</label>
+                        <input type="email" id="signup-email" placeholder="আপনার ইমেইল দিন">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-phone">ফোন নম্বর</label>
+                        <input type="tel" id="signup-phone" placeholder="আপনার ফোন নম্বর দিন">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password">পাসওয়ার্ড</label>
+                        <input type="password" id="signup-password" placeholder="পাসওয়ার্ড তৈরি করুন">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-referral">রেফারাল কোড (ঐচ্ছিক)</label>
+                        <input type="text" id="signup-referral" placeholder="রেফারাল কোড দিন (যদি থাকে)">
+                    </div>
+                    <button class="btn" id="signup-btn" style="width: 100%;">
+                        <i class="fas fa-user-plus"></i> সাইন আপ
+                    </button>
+                    <p id="signup-error" style="color: red; text-align: center; margin-top: 15px; display: none;"></p>
+                    <p id="signup-success" style="color: green; text-align: center; margin-top: 15px; display: none;"></p>
+                </div>
+            </div>
+        </div>
+
         <!-- ড্যাশবোর্ড পেজ -->
-        <div id="dashboard" class="page active">
+        <div id="dashboard" class="page">
             <h1 class="card-title"><i class="fas fa-chart-line"></i> আপনার ড্যাশবোর্ড</h1>
             
             <div class="stats">
                 <div class="stat-card">
                     <i class="fas fa-eye"></i>
-                    <h3 id="ads-viewed">128</h3>
+                    <h3 id="ads-viewed">0</h3>
                     <p>মোট এড দেখেছেন</p>
                 </div>
                 <div class="stat-card">
                     <i class="fas fa-coins"></i>
-                    <h3 id="total-earned">৳ 845</h3>
+                    <h3 id="total-earned">৳ 0</h3>
                     <p>মোট আয়</p>
                 </div>
                 <div class="stat-card">
                     <i class="fas fa-bolt"></i>
-                    <h3 id="available-ads">15</h3>
+                    <h3 id="available-ads">10</h3>
                     <p>উপলব্ধ এড</p>
                 </div>
                 <div class="stat-card">
                     <i class="fas fa-users"></i>
-                    <h3 id="referral-count">5</h3>
+                    <h3 id="referral-count">0</h3>
                     <p>রেফার করেছেন</p>
                 </div>
             </div>
@@ -481,25 +608,8 @@
             <div class="card">
                 <h2 class="card-title"><i class="fas fa-history"></i> সাম্প্রতিক কার্যকলাপ</h2>
                 <ul id="recent-activity" style="list-style: none;">
-                    <li style="padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between;">
-                        <span>এড দেখেছেন</span>
-                        <span>+৳ 10</span>
-                        <span>২ মিনিট আগে</span>
-                    </li>
-                    <li style="padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between;">
-                        <span>রেফার বোনাস</span>
-                        <span>+৳ 20</span>
-                        <span>১ ঘন্টা আগে</span>
-                    </li>
-                    <li style="padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between;">
-                        <span>এড দেখেছেন</span>
-                        <span>+৳ 10</span>
-                        <span>২ ঘন্টা আগে</span>
-                    </li>
-                    <li style="padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between;">
-                        <span>সাইনআপ বোনাস</span>
-                        <span>+৳ 30</span>
-                        <span>১ দিন আগে</span>
+                    <li style="padding: 10px; border-bottom: 1px solid #eee; text-align: center; color: #777;">
+                        কোন কার্যকলাপ নেই
                     </li>
                 </ul>
             </div>
@@ -539,19 +649,19 @@
                 <h2><i class="fas fa-gift"></i> প্রতি রেফারে ২০ টাকা বোনাস পান!</h2>
                 <p>আপনার রেফারাল লিংকটি শেয়ার করুন এবং আপনার বন্ধু সাইন আপ করলে আপনিও ২০ টাকা বোনাস পান</p>
                 
-                <div class="referral-code" id="referral-code">ADUSER12345</div>
+                <div class="referral-code" id="referral-code">ADUSER00000</div>
                 <button class="copy-btn" id="copy-referral"><i class="fas fa-copy"></i> কপি করুন</button>
             </div>
             
             <div class="referral-stats">
                 <div class="referral-item">
                     <i class="fas fa-user-plus" style="font-size: 36px; color: #6e8efb; margin-bottom: 15px;"></i>
-                    <h3 id="total-referrals">5</h3>
+                    <h3 id="total-referrals">0</h3>
                     <p>মোট রেফার</p>
                 </div>
                 <div class="referral-item">
                     <i class="fas fa-coins" style="font-size: 36px; color: #6e8efb; margin-bottom: 15px;"></i>
-                    <h3 id="referral-earnings">৳ 100</h3>
+                    <h3 id="referral-earnings">৳ 0</h3>
                     <p>রেফার আয়</p>
                 </div>
                 <div class="referral-item">
@@ -683,12 +793,237 @@
         </div>
     </div>
 
-    <footer>
+    <footer id="app-footer" style="display: none;">
         <p>© 2023 Ad Viewer App. All rights reserved. Powered by GigaPub Ads</p>
     </footer>
 
     <script>
-        // পেজ নেভিগেশন
+        // User management functions
+        function getUsers() {
+            return JSON.parse(localStorage.getItem('users')) || [];
+        }
+        
+        function saveUsers(users) {
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+        
+        function getCurrentUser() {
+            return JSON.parse(localStorage.getItem('currentUser'));
+        }
+        
+        function setCurrentUser(user) {
+            localStorage.setItem('currentUser', JSON.stringify(user));
+        }
+        
+        function logout() {
+            localStorage.removeItem('currentUser');
+            showAuthPage();
+        }
+        
+        function showAuthPage() {
+            document.getElementById('app-header').style.display = 'none';
+            document.getElementById('app-footer').style.display = 'none';
+            document.getElementById('auth-page').classList.add('active');
+            
+            document.querySelectorAll('.page').forEach(page => {
+                if (page.id !== 'auth-page') {
+                    page.classList.remove('active');
+                }
+            });
+        }
+        
+        function showAppPage() {
+            document.getElementById('app-header').style.display = 'block';
+            document.getElementById('app-footer').style.display = 'block';
+            document.getElementById('auth-page').classList.remove('active');
+            
+            // Load user data
+            const user = getCurrentUser();
+            if (user) {
+                document.getElementById('user-avatar').textContent = user.name.charAt(0);
+                document.getElementById('username').textContent = user.name;
+                document.getElementById('referral-code').textContent = user.referralCode;
+                
+                // Update dashboard stats
+                document.getElementById('ads-viewed').textContent = user.adsViewed || 0;
+                document.getElementById('total-earned').textContent = '৳ ' + (user.totalEarned || 0);
+                document.getElementById('referral-count').textContent = user.referralCount || 0;
+                document.getElementById('total-referrals').textContent = user.referralCount || 0;
+                document.getElementById('referral-earnings').textContent = '৳ ' + (user.referralEarnings || 0);
+                
+                // Update activity log
+                const activityList = document.getElementById('recent-activity');
+                activityList.innerHTML = '';
+                
+                if (user.activity && user.activity.length > 0) {
+                    user.activity.forEach(activity => {
+                        const li = document.createElement('li');
+                        li.style = 'padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between;';
+                        li.innerHTML = `
+                            <span>${activity.action}</span>
+                            <span>${activity.amount}</span>
+                            <span>${activity.time}</span>
+                        `;
+                        activityList.appendChild(li);
+                    });
+                } else {
+                    activityList.innerHTML = '<li style="padding: 10px; border-bottom: 1px solid #eee; text-align: center; color: #777;">কোন কার্যকলাপ নেই</li>';
+                }
+            }
+        }
+        
+        // Check if user is logged in
+        function checkAuth() {
+            const user = getCurrentUser();
+            if (user) {
+                showAppPage();
+            } else {
+                showAuthPage();
+            }
+        }
+        
+        // Authentication tabs
+        document.querySelectorAll('.auth-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+                
+                this.classList.add('active');
+                document.getElementById(this.getAttribute('data-tab') + '-form').classList.add('active');
+            });
+        });
+        
+        // Sign up functionality
+        document.getElementById('signup-btn').addEventListener('click', function() {
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const phone = document.getElementById('signup-phone').value;
+            const password = document.getElementById('signup-password').value;
+            const referralCode = document.getElementById('signup-referral').value;
+            
+            const errorElement = document.getElementById('signup-error');
+            const successElement = document.getElementById('signup-success');
+            
+            // Basic validation
+            if (!name || !email || !phone || !password) {
+                errorElement.textContent = 'সমস্ত তথ্য প্রদান করুন';
+                errorElement.style.display = 'block';
+                successElement.style.display = 'none';
+                return;
+            }
+            
+            const users = getUsers();
+            
+            // Check if email already exists
+            if (users.some(user => user.email === email)) {
+                errorElement.textContent = 'এই ইমেইলটি ইতিমধ্যে ব্যবহার করা হয়েছে';
+                errorElement.style.display = 'block';
+                successElement.style.display = 'none';
+                return;
+            }
+            
+            // Generate referral code
+            const userReferralCode = 'AD' + Math.random().toString(36).substr(2, 5).toUpperCase();
+            
+            // Create new user
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                phone,
+                password,
+                referralCode: userReferralCode,
+                adsViewed: 0,
+                totalEarned: 0,
+                referralCount: 0,
+                referralEarnings: 0,
+                activity: [],
+                joined: new Date().toISOString()
+            };
+            
+            // Add signup bonus activity
+            newUser.activity.push({
+                action: 'সাইনআপ বোনাস',
+                amount: '+৳ 30',
+                time: new Date().toLocaleDateString('bn-BD')
+            });
+            
+            // Add referral bonus if applicable
+            if (referralCode) {
+                const referrer = users.find(user => user.referralCode === referralCode);
+                if (referrer) {
+                    referrer.referralCount += 1;
+                    referrer.referralEarnings += 20;
+                    referrer.totalEarned += 20;
+                    referrer.activity.push({
+                        action: 'রেফার বোনাস',
+                        amount: '+৳ 20',
+                        time: new Date().toLocaleDateString('bn-BD')
+                    });
+                    
+                    // Update referrer in users array
+                    const index = users.findIndex(user => user.id === referrer.id);
+                    users[index] = referrer;
+                    
+                    // Add referral bonus to new user
+                    newUser.activity.push({
+                        action: 'রেফার থেকে বোনাস',
+                        amount: '+৳ 30',
+                        time: new Date().toLocaleDateString('bn-BD')
+                    });
+                }
+            }
+            
+            // Add new user to users array
+            users.push(newUser);
+            saveUsers(users);
+            
+            // Set as current user
+            setCurrentUser(newUser);
+            
+            // Show success message
+            successElement.textContent = 'অ্যাকাউন্ট তৈরি সফল হয়েছে! লগইন করা হচ্ছে...';
+            successElement.style.display = 'block';
+            errorElement.style.display = 'none';
+            
+            // Redirect to app after a delay
+            setTimeout(() => {
+                showAppPage();
+            }, 2000);
+        });
+        
+        // Login functionality
+        document.getElementById('login-btn').addEventListener('click', function() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            const errorElement = document.getElementById('login-error');
+            
+            // Basic validation
+            if (!email || !password) {
+                errorElement.textContent = 'ইমেইল এবং পাসওয়ার্ড প্রদান করুন';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            const users = getUsers();
+            const user = users.find(user => user.email === email && user.password === password);
+            
+            if (user) {
+                setCurrentUser(user);
+                showAppPage();
+            } else {
+                errorElement.textContent = 'ইমেইল বা পাসওয়ার্ড ভুল';
+                errorElement.style.display = 'block';
+            }
+        });
+        
+        // Logout functionality
+        document.getElementById('logout-btn').addEventListener('click', function() {
+            logout();
+        });
+        
+        // Page navigation
         document.querySelectorAll('.nav-link').forEach(link => {
             link.addEventListener('click', function(e) {
                 e.preventDefault();
@@ -702,7 +1037,9 @@
                 // সক্রিয় পেজ আপডেট
                 const pageId = this.getAttribute('data-page');
                 document.querySelectorAll('.page').forEach(page => {
-                    page.classList.remove('active');
+                    if (page.id !== 'auth-page') {
+                        page.classList.remove('active');
+                    }
                 });
                 document.getElementById(pageId).classList.add('active');
             });
@@ -746,6 +1083,14 @@
             viewAdBtn.disabled = true;
             viewAdBtn.innerHTML = '<div class="loading"></div> লোড হচ্ছে...';
             
+            // Get current user
+            const user = getCurrentUser();
+            if (!user) {
+                alert('দুঃখিত, আপনার সেশন শেষ হয়ে গেছে। দয়া করে পুনরায় লগইন করুন।');
+                logout();
+                return;
+            }
+            
             // GigaPub এড প্রদর্শন
             window.showGiga()
                 .then(() => {
@@ -754,28 +1099,28 @@
                     viewAdBtn.disabled = false;
                     viewAdBtn.innerHTML = '<i class="fas fa-check"></i> এড দেখা সম্পন্ন! +৳ 10';
                     
-                    // ড্যাশবোর্ড আপডেট করুন
-                    const adsViewed = document.getElementById('ads-viewed');
-                    const totalEarned = document.getElementById('total-earned');
-                    const availableAds = document.getElementById('available-ads');
+                    // Update user data
+                    const users = getUsers();
+                    const currentUserIndex = users.findIndex(u => u.id === user.id);
                     
-                    adsViewed.textContent = parseInt(adsViewed.textContent) + 1;
-                    totalEarned.textContent = '৳ ' + (parseInt(totalEarned.textContent.replace('৳ ', '')) + 10);
-                    availableAds.textContent = parseInt(availableAds.textContent) - 1;
-                    
-                    // কার্যকলাপ লগ যোগ করুন
-                    const activityList = document.getElementById('recent-activity');
-                    const newActivity = document.createElement('li');
-                    const now = new Date();
-                    const timeString = now.toLocaleTimeString('bn-BD');
-                    
-                    newActivity.style = 'padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between;';
-                    newActivity.innerHTML = `
-                        <span>GigaPub এড দেখেছেন</span>
-                        <span>+৳ 10</span>
-                        <span>${timeString}</span>
-                    `;
-                    activityList.prepend(newActivity);
+                    if (currentUserIndex !== -1) {
+                        users[currentUserIndex].adsViewed += 1;
+                        users[currentUserIndex].totalEarned += 10;
+                        
+                        // Add activity
+                        users[currentUserIndex].activity.unshift({
+                            action: 'এড দেখেছেন',
+                            amount: '+৳ 10',
+                            time: new Date().toLocaleTimeString('bn-BD')
+                        });
+                        
+                        // Save updated users
+                        saveUsers(users);
+                        setCurrentUser(users[currentUserIndex]);
+                        
+                        // Update UI
+                        showAppPage();
+                    }
                     
                     // ৫ সেকেন্ড পরে বাটন রিসেট করুন
                     setTimeout(() => {
@@ -800,28 +1145,28 @@
                             viewAdBtn.disabled = false;
                             viewAdBtn.innerHTML = '<i class="fas fa-check"></i> এড দেখা সম্পন্ন! +৳ 10';
                             
-                            // ড্যাশবোর্ড আপডেট করুন
-                            const adsViewed = document.getElementById('ads-viewed');
-                            const totalEarned = document.getElementById('total-earned');
-                            const availableAds = document.getElementById('available-ads');
+                            // Update user data
+                            const users = getUsers();
+                            const currentUserIndex = users.findIndex(u => u.id === user.id);
                             
-                            adsViewed.textContent = parseInt(adsViewed.textContent) + 1;
-                            totalEarned.textContent = '৳ ' + (parseInt(totalEarned.textContent.replace('৳ ', '')) + 10);
-                            availableAds.textContent = parseInt(availableAds.textContent) - 1;
-                            
-                            // কার্যকলাপ লগ যোগ করুন
-                            const activityList = document.getElementById('recent-activity');
-                            const newActivity = document.createElement('li');
-                            const now = new Date();
-                            const timeString = now.toLocaleTimeString('bn-BD');
-                            
-                            newActivity.style = 'padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between;';
-                            newActivity.innerHTML = `
-                                <span>ফলব্যাক এড দেখেছেন</span>
-                                <span>+৳ 10</span>
-                                <span>${timeString}</span>
-                            `;
-                            activityList.prepend(newActivity);
+                            if (currentUserIndex !== -1) {
+                                users[currentUserIndex].adsViewed += 1;
+                                users[currentUserIndex].totalEarned += 10;
+                                
+                                // Add activity
+                                users[currentUserIndex].activity.unshift({
+                                    action: 'এড দেখেছেন',
+                                    amount: '+৳ 10',
+                                    time: new Date().toLocaleTimeString('bn-BD')
+                                });
+                                
+                                // Save updated users
+                                saveUsers(users);
+                                setCurrentUser(users[currentUserIndex]);
+                                
+                                // Update UI
+                                showAppPage();
+                            }
                             
                             // ৫ সেকেন্ড পরে বাটন রিসেট করুন
                             setTimeout(() => {
@@ -853,6 +1198,13 @@
                 return;
             }
             
+            // Check if user has enough balance
+            const user = getCurrentUser();
+            if (!user || user.totalEarned < amount) {
+                alert('আপনার অ্যাকাউন্টে পর্যাপ্ত টাকা নেই।');
+                return;
+            }
+            
             if (!account) {
                 alert('অ্যাকাউন্ট নম্বর দিন।');
                 return;
@@ -873,35 +1225,9 @@
             alert(`টাকা উঠানোর অনুরোধ গ্রহণ করা হয়েছে! ${amount} টাকা ${methodDisplay}-এ পাঠানো হবে।`);
         });
 
-        // প্রোজেক্ট আইডি সেট করুন (প্রকৃত ব্যবহারের সময় আপনার প্রকৃত প্রোজেক্ট আইডি দিন)
-        document.currentScript.setAttribute('data-project-id', 'GIGA_PUB_PROJECT_ID');
-        
-        // প্রথমবার লগইন বোনাস চেক
+        // Initialize the app
         document.addEventListener('DOMContentLoaded', function() {
-            if (!localStorage.getItem('signupBonusGiven')) {
-                // সাইনআপ বোনাস দিন
-                const totalEarned = document.getElementById('total-earned');
-                totalEarned.textContent = '৳ ' + (parseInt(totalEarned.textContent.replace('৳ ', '')) + 30);
-                
-                // কার্যকলাপ লগ যোগ করুন
-                const activityList = document.getElementById('recent-activity');
-                const newActivity = document.createElement('li');
-                const now = new Date();
-                const timeString = now.toLocaleDateString('bn-BD');
-                
-                newActivity.style = 'padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between;';
-                newActivity.innerHTML = `
-                    <span>সাইনআপ বোনাস</span>
-                    <span>+৳ 30</span>
-                    <span>${timeString}</span>
-                `;
-                activityList.prepend(newActivity);
-                
-                // localStorage-এ চিহ্নিত করুন যে বোনাস দেওয়া হয়েছে
-                localStorage.setItem('signupBonusGiven', 'true');
-                
-                alert('স্বাগতম! আপনি সাইনআপ বোনাস হিসেবে ৩০ টাকা পেয়েছেন।');
-            }
+            checkAuth();
         });
     </script>
 </body>
